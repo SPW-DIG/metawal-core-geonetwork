@@ -71,8 +71,9 @@
       <xsl:variable name="category"
                     as="xs:string?"
                     select="current()/*/text()"/>
+      <!-- only most granular category -->
       <xsl:variable name="hvdCategory"
-                    select="$euHvdDataCategories/rdf:RDF/*[skos:prefLabel/normalize-space(.) = $category]"/>
+                    select="$euHvdDataCategories/rdf:RDF/*[skos:prefLabel/normalize-space(.) = $category and count(skos:narrower) = 0]"/>
       <xsl:if test="$hvdCategory">
         <dcatap:hvdCategory>
           <skos:Concept rdf:about="{$hvdCategory/@rdf:about}">
