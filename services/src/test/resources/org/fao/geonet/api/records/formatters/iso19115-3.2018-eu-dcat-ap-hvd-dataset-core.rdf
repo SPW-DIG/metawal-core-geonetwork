@@ -15,6 +15,7 @@
          xmlns:eli="http://data.europa.eu/eli/ontology">
    <rdf:Description rdf:about="http://geodata.wallonie.be/id/7fe2f305-1302-4297-b67e-792f55acd834">
       <rdf:type rdf:resource="http://www.w3.org/ns/dcat#Dataset"/>
+      <rdf:type rdf:resource="http://www.w3.org/ns/dcat#Resource"/>
       <dct:type>
          <skos:Concept rdf:about="http://purl.org/dc/dcmitype/Dataset">
             <skos:prefLabel>Dataset</skos:prefLabel>
@@ -129,6 +130,7 @@
       <dcat:contactPoint>
          <rdf:Description>
             <rdf:type rdf:resource="http://www.w3.org/2006/vcard/ns#Organization"/>
+            <rdf:type rdf:resource="http://www.w3.org/2006/vcard/ns#Kind"/>
             <vcard:org>
                <rdf:Description>
                   <vcard:organisation-name xml:lang="fr">Helpdesk carto du SPW (SPW - Secrétariat général - SPW Digital - Département de la
@@ -287,10 +289,22 @@
          </dct:LicenseDocument>
       </dct:license>
       <dct:license>
-         <dct:LicenseDocument rdf:about="http://publications.europa.eu/resource/authority/licence/BSL_1_0"/>
+         <dct:LicenseDocument rdf:about="http://publications.europa.eu/resource/authority/licence/BSL_1_0">
+            <skos:exactMatch>
+               <skos:Concept rdf:about="https://opensource.org/licenses/BSL-1.0">
+                  <skos:prefLabel xml:lang="en">Boost Software License 1.0</skos:prefLabel>
+               </skos:Concept>
+            </skos:exactMatch>
+         </dct:LicenseDocument>
       </dct:license>
       <dct:license>
-         <dct:LicenseDocument rdf:about="http://publications.europa.eu/resource/authority/licence/CATOSL_1_1"/>
+         <dct:LicenseDocument rdf:about="http://publications.europa.eu/resource/authority/licence/CATOSL_1_1">
+            <skos:exactMatch>
+               <skos:Concept rdf:about="https://opensource.org/licenses/CATOSL-1.1">
+                  <skos:prefLabel xml:lang="en">Computer Associates Trusted Open Source License 1.1 (CATOSL-1.1)</skos:prefLabel>
+               </skos:Concept>
+            </skos:exactMatch>
+         </dct:LicenseDocument>
       </dct:license>
       <dct:license>
          <dct:LicenseDocument rdf:about="http://publications.europa.eu/resource/authority/licence/CC_BY_4_0">
@@ -301,6 +315,11 @@
                   <skos:inScheme rdf:resource="http://purl.org/adms/licencetype/1.0"/>
                </skos:Concept>
             </dct:type>
+            <skos:exactMatch>
+               <skos:Concept rdf:about="http://creativecommons.org/licenses/by/4.0/">
+                  <skos:prefLabel xml:lang="fr">Creative Commons Attribution 4.0 International</skos:prefLabel>
+               </skos:Concept>
+            </skos:exactMatch>
          </dct:LicenseDocument>
       </dct:license>
       <dct:rights>
@@ -483,10 +502,22 @@
                </dct:LicenseDocument>
             </dct:license>
             <dct:license>
-               <dct:LicenseDocument rdf:about="http://publications.europa.eu/resource/authority/licence/BSL_1_0"/>
+               <dct:LicenseDocument rdf:about="http://publications.europa.eu/resource/authority/licence/BSL_1_0">
+                  <skos:exactMatch>
+                     <skos:Concept rdf:about="https://opensource.org/licenses/BSL-1.0">
+                        <skos:prefLabel xml:lang="en">Boost Software License 1.0</skos:prefLabel>
+                     </skos:Concept>
+                  </skos:exactMatch>
+               </dct:LicenseDocument>
             </dct:license>
             <dct:license>
-               <dct:LicenseDocument rdf:about="http://publications.europa.eu/resource/authority/licence/CATOSL_1_1"/>
+               <dct:LicenseDocument rdf:about="http://publications.europa.eu/resource/authority/licence/CATOSL_1_1">
+                  <skos:exactMatch>
+                     <skos:Concept rdf:about="https://opensource.org/licenses/CATOSL-1.1">
+                        <skos:prefLabel xml:lang="en">Computer Associates Trusted Open Source License 1.1 (CATOSL-1.1)</skos:prefLabel>
+                     </skos:Concept>
+                  </skos:exactMatch>
+               </dct:LicenseDocument>
             </dct:license>
             <dct:license>
                <dct:LicenseDocument rdf:about="http://publications.europa.eu/resource/authority/licence/CC_BY_4_0">
@@ -497,6 +528,11 @@
                         <skos:inScheme rdf:resource="http://purl.org/adms/licencetype/1.0"/>
                      </skos:Concept>
                   </dct:type>
+                  <skos:exactMatch>
+                     <skos:Concept rdf:about="http://creativecommons.org/licenses/by/4.0/">
+                        <skos:prefLabel xml:lang="fr">Creative Commons Attribution 4.0 International</skos:prefLabel>
+                     </skos:Concept>
+                  </skos:exactMatch>
                </dct:LicenseDocument>
             </dct:license>
             <dct:rights>

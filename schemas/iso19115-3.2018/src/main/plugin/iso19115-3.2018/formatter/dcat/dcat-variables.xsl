@@ -20,6 +20,23 @@
                 as="xs:boolean"
                 select="true()"/>
 
+  <!--
+  SHACL validators do not infer parent classes unless the ontologies are loaded with the data
+  (eg. dcat:Dataset is a dcat:Resource, vcard:Organization is a vcard:Kind).
+  If true, parent classes are added explicitly.
+  -->
+  <xsl:variable name="isAddingParentClasses"
+                as="xs:boolean"
+                select="false()"/>
+
+  <!--
+  If true, the equivalent licence (skos:exactMatch) defined in the EU licence vocabulary is added to the license document.
+  Only applies when isMappingResourceConstraintsToEuVocabulary is true.
+  -->
+  <xsl:variable name="isAddingLicenseExactMatch"
+                as="xs:boolean"
+                select="false()"/>
+
   <xsl:variable name="europaPublicationBaseUri" select="'http://publications.europa.eu/resource/authority/'"/>
   <xsl:variable name="europaPublicationCorporateBody" select="concat($europaPublicationBaseUri,'corporate-body/')"/>
   <xsl:variable name="europaPublicationCountry" select="concat($europaPublicationBaseUri,'country/')"/>

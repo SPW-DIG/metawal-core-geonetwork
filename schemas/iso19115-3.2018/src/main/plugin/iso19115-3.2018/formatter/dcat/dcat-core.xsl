@@ -317,6 +317,9 @@
     <xsl:choose>
       <xsl:when test="$dcatType">
         <rdf:type rdf:resource="http://www.w3.org/ns/dcat#{$dcatType}"/>
+        <xsl:if test="$isAddingParentClasses">
+          <rdf:type rdf:resource="http://www.w3.org/ns/dcat#Resource"/>
+        </xsl:if>
       </xsl:when>
       <xsl:otherwise>
         <xsl:call-template name="create-node-with-info">

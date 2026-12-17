@@ -113,6 +113,9 @@
       <xsl:call-template name="rdf-object-ref-attribute"/>
 
       <rdf:type rdf:resource="http://www.w3.org/2006/vcard/ns#Organization"/>
+      <xsl:if test="$isAddingParentClasses">
+        <rdf:type rdf:resource="http://www.w3.org/2006/vcard/ns#Kind"/>
+      </xsl:if>
 
       <xsl:for-each select="$individualName">
         <xsl:call-template name="rdf-localised">

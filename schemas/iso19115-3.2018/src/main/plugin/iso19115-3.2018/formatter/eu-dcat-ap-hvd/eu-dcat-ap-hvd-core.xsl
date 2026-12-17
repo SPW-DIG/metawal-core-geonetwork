@@ -18,6 +18,16 @@
   <xsl:variable name="hvdCategoryThesaurusKey"
                 select="'http://data.europa.eu/bna/asd487ae75'"/>
 
+  <!-- DCAT-AP HVD 3.0.1 SHACL rules are validated without loading DCAT and vCard ontologies
+  (see "no background knowledge" profiles on https://www.itb.ec.europa.eu/shacl/dcat-ap/upload). -->
+  <xsl:variable name="isAddingParentClasses"
+                as="xs:boolean"
+                select="true()"/>
+
+  <xsl:variable name="isAddingLicenseExactMatch"
+                as="xs:boolean"
+                select="true()"/>
+
   <xsl:variable name="euHvdDataCategories"
                 select="document('vocabularies/high-value-dataset-category.rdf')"/>
 

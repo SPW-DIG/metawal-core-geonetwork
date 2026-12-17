@@ -180,9 +180,25 @@
                               </skos:Concept>
                             </dct:type>
                           </xsl:for-each>
-                          <!--<xsl:copy-of select="$euDcatLicense/(skos:prefLabel[@xml:lang = $languages/@iso2code]
-                                                            |skos:exactMatch)"
-                                         copy-namespaces="no"/>-->
+                          <xsl:if test="$isAddingLicenseExactMatch">
+                            <!--
+                            DCAT-AP HVD allows only one exactMatch and it must be a skos:Concept.
+                            DCAT-AP requires a prefLabel for any skos:Concept.
+                            -->
+                            <xsl:variable name="licenseLabels"
+                                          as="node()*"
+                                          select="$euDcatLicense[1]/skos:prefLabel[@xml:lang = $languages/@iso2code]"/>
+                            <xsl:for-each select="($euDcatLicense[1]/skos:exactMatch/@rdf:resource)[1]">
+                              <skos:exactMatch>
+                                <skos:Concept rdf:about="{.}">
+                                  <xsl:copy-of select="if ($licenseLabels)
+                                                       then $licenseLabels
+                                                       else $euDcatLicense[1]/skos:prefLabel[@xml:lang = 'en']"
+                                               copy-namespaces="no"/>
+                                </skos:Concept>
+                              </skos:exactMatch>
+                            </xsl:for-each>
+                          </xsl:if>
                         </dct:LicenseDocument>
                       </dct:license>
                     </xsl:when>
