@@ -130,11 +130,12 @@ public interface MetadataRepository extends GeonetRepository<Metadata, Integer>,
      * with the values loaded in this persistence context.
      *
      * @param mdId the id of the metadata
+     * @return the number of records updated: 0 if the metadata is not visible to the transaction.
      */
     @Modifying
     @Transactional
     @Query("UPDATE " + Metadata.TABLENAME + " m SET m.dataInfo.popularity = m.dataInfo.popularity + 1 WHERE m.id = ?1")
-    void incrementPopularity(int mdId);
+    int incrementPopularity(int mdId);
 
     /**
      * Get the uuid and popularity of the metadata from the database, bypassing any entity already loaded.

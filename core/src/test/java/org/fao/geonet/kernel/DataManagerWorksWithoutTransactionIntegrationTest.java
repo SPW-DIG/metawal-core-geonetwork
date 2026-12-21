@@ -25,6 +25,7 @@ package org.fao.geonet.kernel;
 
 import static org.fao.geonet.constants.Geonet.Namespaces.GCO;
 import static org.fao.geonet.constants.Geonet.Namespaces.GMD;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -39,12 +40,18 @@ import org.fao.geonet.repository.MetadataCategoryRepository;
 import org.fao.geonet.repository.MetadataRepository;
 import org.jdom.Element;
 import org.junit.Test;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import jeeves.server.UserSession;
 import jeeves.server.context.ServiceContext;
 
 public class DataManagerWorksWithoutTransactionIntegrationTest extends AbstractDataManagerIntegrationTest {
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
 
     @Test
     public void testDataManagerCutpoints() throws Exception {
@@ -73,6 +80,40 @@ public class DataManagerWorksWithoutTransactionIntegrationTest extends AbstractD
                     assertTrue(hasNext);
                 }
             });
+    }
+
+    @Test
+    public void testIncreasePopularityCommitsItsOwnTransaction() throws Exception {
+        // Seen from another transaction while the transaction of the caller is still open.
+        // TransactionlessTesting ignores the assertion errors of the task, so check outside of it.
+        final int[] popularitySeenByOthers = {-1};
+        final int[] expectedPopularity = {-2};
+        TransactionlessTesting.get().run
+            (new TestTask() {
+                @Override
+                public void run() throws Exception {
+                    ServiceContext serviceContext = createContextAndLogAsAdmin();
+                    final int mdId = importMetadata(serviceContext);
+                    expectedPopularity[0] = metadataRepository.findUuidAndPopularityById(mdId).getPopularity() + 1;
+
+                    TransactionTemplate otherTransaction = new TransactionTemplate(transactionManager);
+                    otherTransaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+
+                    // Like a request: the transaction is still open while the response is written.
+                    new TransactionTemplate(transactionManager).execute(status -> {
+                        try {
+                            dataManager.increasePopularity(serviceContext, String.valueOf(mdId));
+                        } catch (Exception e) {
+                            throw new RuntimeException(e);
+                        }
+                        popularitySeenByOthers[0] = otherTransaction.execute(
+                            other -> metadataRepository.findUuidAndPopularityById(mdId).getPopularity());
+                        return null;
+                    });
+                }
+            });
+        // The update is committed, so it does not keep the record locked until the end of the request.
+        assertEquals(expectedPopularity[0], popularitySeenByOthers[0]);
     }
 
     @Test

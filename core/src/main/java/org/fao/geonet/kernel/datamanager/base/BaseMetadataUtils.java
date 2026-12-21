@@ -68,6 +68,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import javax.annotation.Nonnull;
@@ -84,6 +87,9 @@ import static org.fao.geonet.repository.specification.MetadataSpecs.hasMetadataU
 public class BaseMetadataUtils implements IMetadataUtils {
     @Autowired
     private MetadataRepository metadataRepository;
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
 
     // FIXME Remove when get rid of Jeeves
     private ServiceContext servContext;
@@ -613,7 +619,21 @@ public class BaseMetadataUtils implements IMetadataUtils {
             int iId = Integer.parseInt(id);
             // Update only the popularity column. Saving the whole entity writes back every column
             // as loaded, which can overwrite an update of the record committed in the meantime.
-            metadataRepository.incrementPopularity(iId);
+            //
+            // The update is committed in its own transaction. In the transaction of the request, the
+            // lock on the record would be held until the end of the request, eg. while a formatter
+            // renders a PDF. Every other update of the record (popularity, editor save) would wait
+            // for it, and an editor save waiting holds the lock on DataManager.updateMetadata.
+            // The caller must not have updated the record in its own transaction: the update would
+            // wait for the lock of the caller.
+            TransactionTemplate popularityTransaction = new TransactionTemplate(transactionManager);
+            popularityTransaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+            Integer updated = popularityTransaction.execute(status -> metadataRepository.incrementPopularity(iId));
+            if (updated == null || updated == 0) {
+                // The record is not visible to another transaction, eg. it was inserted in the
+                // transaction of the caller and not committed yet.
+                metadataRepository.incrementPopularity(iId);
+            }
             final MetadataRepository.UuidAndPopularity metadataInfo = metadataRepository.findUuidAndPopularityById(iId);
 
             if (metadataInfo != null) {

@@ -71,6 +71,18 @@ public class DataManagerIntegrationTest extends AbstractDataManagerIntegrationTe
     private GroupRepository groupRepository;
 
     @Test
+    public void testIncreasePopularityOfRecordNotCommitted() throws Exception {
+        // The record is inserted in the transaction of the test, not visible to another transaction.
+        ServiceContext serviceContext = createContextAndLogAsAdmin();
+        int mdId = importMetadata(serviceContext);
+        int popularity = metadataRepository.findUuidAndPopularityById(mdId).getPopularity();
+
+        dataManager.increasePopularity(serviceContext, String.valueOf(mdId));
+
+        assertEquals(popularity + 1, metadataRepository.findUuidAndPopularityById(mdId).getPopularity());
+    }
+
+    @Test
     public void testDeleteMetadata() throws Exception {
         ServiceContext serviceContext = createContextAndLogAsAdmin();
         long count = metadataRepository.count();
