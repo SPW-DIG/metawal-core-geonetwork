@@ -221,6 +221,7 @@ public class NetLib {
         if (enabled) {
             if (!Lib.type.isInteger(port)) {
                 Log.error(Geonet.GEONETWORK, "Proxy port is not an integer : " + port);
+                conn = url.openConnection();
             } else {
                 if (!isProxyHostException(url.getHost(), ignoreHostList)) {
 
@@ -228,7 +229,7 @@ public class NetLib {
                     Proxy proxy = new Proxy(Proxy.Type.HTTP, sa);
                     conn = url.openConnection(proxy);
 
-                    if (username.trim().length() != 0) {
+                    if (StringUtils.isNotBlank(username)) {
                         String encodedUserPwd = new Base64().encodeAsString((username + ":" + password).getBytes(StandardCharsets.UTF_8));
                         conn.setRequestProperty("Accept-Charset", "UTF-8");
                         conn.setRequestProperty("Proxy-Authorization", "Basic " + encodedUserPwd);

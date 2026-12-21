@@ -60,11 +60,11 @@ public class PDF implements Service {
         Path tempFile = Files.createTempFile(tempDir.toPath(), TMP_PDF_FILE, ".pdf");
 
         try (OutputStream os = Files.newOutputStream(tempFile)) {
-            ITextRenderer renderer = new ITextRenderer();
+            ITextRenderer renderer = GeonetworkITextUserAgent.createRenderer(context);
             String siteUrl = context.getBean(SettingManager.class).getSiteURL(context);
             MapRenderer mapRenderer = new MapRenderer(context);
             renderer.getSharedContext().setReplacedElementFactory(new ImageReplacedElementFactory(siteUrl,
-                renderer.getSharedContext().getReplacedElementFactory(), mapRenderer));
+                renderer.getSharedContext().getReplacedElementFactory(), mapRenderer, context));
             renderer.setDocumentFromString(htmlContent, siteUrl);
             renderer.layout();
             renderer.createPDF(os);

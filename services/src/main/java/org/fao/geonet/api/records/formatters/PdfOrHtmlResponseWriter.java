@@ -58,11 +58,11 @@ class PdfOrHtmlResponseWriter {
         final String htmlContent = new String(bytes, Constants.CHARSET);
         try {
             XslUtil.setNoScript();
-            ITextRenderer renderer = new ITextRenderer();
+            ITextRenderer renderer = GeonetworkITextUserAgent.createRenderer(context);
             String siteUrl = context.getBean(SettingManager.class).getSiteURL(lang);
             MapRenderer mapRenderer = new MapRenderer(context);
             renderer.getSharedContext().setReplacedElementFactory(new ImageReplacedElementFactory(siteUrl.replace("/" + lang + "/", "/eng/"), renderer.getSharedContext()
-                .getReplacedElementFactory(), mapRenderer));
+                .getReplacedElementFactory(), mapRenderer, context));
             renderer.getSharedContext().setDotsPerPixel(13);
             renderer.setDocumentFromString(htmlContent, siteUrl);
             renderer.layout();

@@ -26,6 +26,7 @@ package org.fao.geonet.api.records.formatters;
 import com.google.common.collect.Sets;
 import com.google.common.io.Files;
 import com.lowagie.text.Image;
+import jeeves.server.context.ServiceContext;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang.StringUtils;
 import org.fao.geonet.ApplicationContextHolder;
@@ -48,6 +49,7 @@ import org.xhtmlrenderer.pdf.ITextImageElement;
 import org.xhtmlrenderer.render.BlockBox;
 import org.xhtmlrenderer.simple.extend.FormSubmissionListener;
 
+import javax.annotation.Nullable;
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
@@ -68,17 +70,24 @@ public class ImageReplacedElementFactory implements ReplacedElementFactory {
     private final ReplacedElementFactory superFactory;
     private final MapRenderer mapRenderer;
     private final String baseURL;
+    // Used to read the proxy configuration of the catalog when loading an image from a URL
+    @Nullable
+    private final ServiceContext context;
 
     public ImageReplacedElementFactory(String baseURL, ReplacedElementFactory superFactory) {
-        this.superFactory = superFactory;
-        this.baseURL = baseURL;
-        this.mapRenderer = null;
+        this(baseURL, superFactory, null, null);
     }
 
     public ImageReplacedElementFactory(String baseURL, ReplacedElementFactory superFactory, MapRenderer mapRenderer) {
+        this(baseURL, superFactory, mapRenderer, null);
+    }
+
+    public ImageReplacedElementFactory(String baseURL, ReplacedElementFactory superFactory, MapRenderer mapRenderer,
+                                       @Nullable ServiceContext context) {
         this.superFactory = superFactory;
         this.baseURL = baseURL;
         this.mapRenderer = mapRenderer;
+        this.context = context;
     }
 
     private static Set<String> getSupportedExts() {
@@ -315,7 +324,7 @@ public class ImageReplacedElementFactory implements ReplacedElementFactory {
             Log.debug(Geonet.GEONETWORK, String.format("URL -> %s, normalized URL -> %s",
                 url, normalizedUrl.toString()));
 
-            try (InputStream input = normalizedUrl.toURL().openStream()) {
+            try (InputStream input = GeonetworkITextUserAgent.openConnection(context, normalizedUrl.toURL()).getInputStream()) {
                 byte[] bytes = IOUtils.toByteArray(input);
                 return Image.getInstance(bytes);
             }
